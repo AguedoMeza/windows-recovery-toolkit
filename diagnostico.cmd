@@ -32,8 +32,8 @@ echo. >> "%OUT%"
 echo ===== BITLOCKER ===== >> "%OUT%"
 manage-bde -status %WIN% >> "%OUT%" 2>&1
 echo. >> "%OUT%"
-echo ===== NTFS: CHKDSK read-only (can take a while) ===== >> "%OUT%"
-chkdsk %WIN% >> "%OUT%" 2>&1
+echo ===== NTFS ===== >> "%OUT%"
+echo CHKDSK omitted: previously tested and repair failed. >> "%OUT%"
 echo. >> "%OUT%"
 echo ===== REGISTRY FILES ===== >> "%OUT%"
 dir /a "%WIN%\Windows\System32\config\SOFTWARE" >> "%OUT%" 2>&1
