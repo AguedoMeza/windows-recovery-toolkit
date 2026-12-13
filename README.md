@@ -1,28 +1,49 @@
 # Windows Recovery Toolkit
 
-Scripts para diagnosticar instalaciones de Windows 11 desde la consola del instalador (WinPE). Iniciado para diagnosticar una Beelink SER8.
+Kit de diagnostico para Windows 11 desde CMD del instalador (WinPE). Proyecto para recuperar una Beelink SER8.
 
-## diagnostico.cmd
+## Scripts
 
-- Detecta la instalacion de Windows sin asumir letra C.
-- Enumera volumenes y estado de BitLocker.
-- Comprueba existencia de los hives SOFTWARE y SYSTEM y los archivos RegBack.
-- Consulta BCD y ejecuta DISM /CheckHealth (sin reparacion).
-- Carga temporalmente el hive SOFTWARE bajo HKLM\\WRT_DIAG_SOFTWARE, consulta claves de Windows y lo descarga.
-- Guarda un informe en `X:\diagnostico_beelink.txt` (RAM: desaparece al reiniciar).
+| Script | Accion | Cambios |
+| --- | --- | --- |
+| `preflight.cmd` | Detecta Windows; consulta BitLocker, hives, RegBack y BCD. Reporte `X:\\wrt_preflight.txt` | Consultas solamente |
+| `diagnostico.cmd` | Diagnostico extendido y DISM /CheckHealth. Carga temporalmente el registro SOFTWARE y lo desmonta. | No repara; cargar un hive puede aplicar transacciones pendientes |
+| `backup-registry.cmd` | Solicita letra de disco externo independiente, copia SOFTWARE/SYSTEM/SAM/SECURITY/DEFAULT y logs; compara copias byte a byte | Escritura **solo** en destino externo; no restaura |
 
-**Precauciones:** Sin CHKDSK /F, SFC /SCANNOW, DISM /RestoreHealth, cambios de arranque ni formateo. `reg load` puede efectuar recuperacion automatica de transacciones del hive; no se garantiza ausencia absoluta de escrituras. Los informes pueden contener nombres de volúmenes, rutas o metadatos sensibles: no los subas a este repositorio publico.
+**No hay un script de restauracion automatica.** No se debe reemplazar el registro sin respaldo verificado, respaldo personal y plan de recuperacion.
 
-## Ejecutar desde la consola del instalador de Windows
+## Desde WinPE
+
+1. Iniciar desde USB de instalacion, presionar **Shift + F10**.
+2. Si se necesita internet: `wpeutil InitializeNetwork`.
+3. Descargar con el curl de Windows instalado si esta accesible:
 
 ```cmd
-wpeutil InitializeNetwork
-C:\Windows\System32\curl.exe -fL https://raw.githubusercontent.com/AguedoMeza/windows-recovery-toolkit/main/diagnostico.cmd -o X:\diagnostico.cmd
-type X:\diagnostico.cmd
-X:\diagnostico.cmd
-notepad X:\diagnostico_beelink.txt
+C:\Windows\System32\curl.exe -fL https://raw.githubusercontent.com/AguedoMeza/windows-recovery-toolkit/main/preflight.cmd -o X:\preflight.cmd
+type X:\preflight.cmd
+X:\preflight.cmd
+notepad X:\wrt_preflight.txt
 ```
 
-Si Windows no esta en C:, encuentra la letra correcta y usa el `curl.exe` adecuado o lleva el script en otra USB. Si falla la descarga, no ejecutes un archivo parcial. Revisa el contenido antes de ejecutarlo.
+La letra `C:` **puede cambiar**; confirmar antes de usar su `curl.exe`. `X:` es memoria RAM; copiar reportes a un medio externo antes de apagar.
 
-El reporte debe copiarse a un medio seguro antes de reiniciar, si se necesita conservar.
+## Respaldo del registro
+
+Utilizar una **unidad distinta del SSD interno y distinta de la USB del instalador**. No usar X: como destino. Almacenar el respaldo en disco externo separado y seguro.
+
+```cmd
+C:\Windows\System32\curl.exe -fL https://raw.githubusercontent.com/AguedoMeza/windows-recovery-toolkit/main/backup-registry.cmd -o X:\backup-registry.cmd
+type X:\backup-registry.cmd
+X:\backup-registry.cmd
+```
+
+El script pregunta por la letra del disco externo. Se niega a sobrescribir `WRT_REGISTRY_BACKUP` y verifica cada archivo con `fc /b`. Se debe ejecutar desde un arranque **nuevo** de WinPE, antes de cargar manualmente el hive SOFTWARE.
+
+**No sustituye el respaldo de archivos personales.** Ante corrupcion NTFS, conviene copiar primero los documentos esenciales y verificar que abran desde otra computadora; el propio respaldo del registro puede fallar. La presencia de archivos o un SMART sano no garantiza integridad.
+
+## Privacidad y seguridad
+
+- No ejecutar scripts de enlaces acortados sin revisar su destino y contenido.
+- Evitar publicar los reportes, nombres de usuario, rutas privadas y metadatos del equipo en GitHub publico.
+- No habilitar reparaciones automaticas `chkdsk /f`, `DISM /RestoreHealth`, restauracion del hive ni formateo sin respaldos verificados.
+- Los scripts no han sido validados en todas las variantes de WinPE; revisar resultados y errores antes de decidir.
