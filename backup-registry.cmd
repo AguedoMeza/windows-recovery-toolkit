@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 title WRT - Latest Registry Backup Bootstrap
-echo WRT BACKUP LAUNCHER v2026.12.13.3
+echo WRT BACKUP LAUNCHER v2026.12.13.5
 echo This launcher requests a fresh engine from the public repository.
 echo.
 set "WIN="
@@ -25,7 +25,7 @@ if not exist "%ENGINE%" (
  echo ERROR: Engine file not found.
  exit /b 4
 )
-for %%F in ("%ENGINE%") do if %%~zF LSS 4000 goto badengine
+for %%F in ("%ENGINE%") do if %%~zF LSS 1200 goto badengine
 
 echo Running downloaded engine:
 call "%ENGINE%"
