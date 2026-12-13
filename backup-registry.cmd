@@ -54,6 +54,10 @@ if exist "%DEST%\" (
 mkdir "%DEST%" || exit /b 3
 set "ERRORS=0"
 set "SRC=%WIN%\Windows\System32\config"
+if not exist "%WIN%\Windows\System32\fc.exe" (
+ echo ERROR: fc.exe not available on installed Windows. Cannot verify.
+ exit /b 5
+)
 echo Backing up registry hives and verifying byte-by-byte...
 call :copyverify SOFTWARE
 call :copyverify SYSTEM
@@ -92,7 +96,7 @@ if errorlevel 1 (
  set /a ERRORS+=1 >nul
  exit /b 1
 )
-fc /b "%SRC%\%~1" "%DEST%\%~1" >nul
+"%WIN%\Windows\System32\fc.exe" /b "%SRC%\%~1" "%DEST%\%~1" >nul
 if errorlevel 1 (
  echo VERIFY FAILED: %~1
  set /a ERRORS+=1 >nul
