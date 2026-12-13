@@ -47,3 +47,14 @@ El script pregunta por la letra del disco externo. Se niega a sobrescribir `WRT_
 - Evitar publicar los reportes, nombres de usuario, rutas privadas y metadatos del equipo en GitHub publico.
 - No habilitar reparaciones automaticas `chkdsk /f`, `DISM /RestoreHealth`, restauracion del hive ni formateo sin respaldos verificados.
 - Los scripts no han sido validados en todas las variantes de WinPE; revisar resultados y errores antes de decidir.
+
+## Reparacion controlada (sin respaldo de documentos)
+
+El usuario puede optar por no respaldar documentos, **aceptando el riesgo real de perdida de datos**. Antes de cualquier cambio se debe:
+
+1. Arrancar WinPE desde cero para liberar hives cargados previamente.
+2. Ejecutar `backup-registry.cmd`, con destino externo o en la particion NTFS de la USB de instalacion si hay espacio. Confirmar `BACKUP COMPLETE AND VERIFIED` y existencia de `VERIFIED.OK`.
+3. Descargar y revisar `reparar.cmd`. Este solo intenta iniciar el asistente de Restaurar sistema; requiere un punto de restauracion valido para efectuar un cambio. Si no existen puntos, el flujo termina sin reparacion.
+4. `rollback-registro.cmd` es una **herramienta de emergencia exclusiva para el registro**: no equivale a restauracion completa ni garantiza boot exitoso. Puede dejar desincronizados logs y otros archivos. No ejecutarlo salvo que el estado sea evaluado previamente y se acepten expresamente sus riesgos.
+
+No hay reparacion NTFS ni reemplazo automatico de claves desde otro equipo. La corrupcion del sistema de archivos sigue sin resolverse. Restaurar sistema tampoco garantiza restaurar NTFS.
