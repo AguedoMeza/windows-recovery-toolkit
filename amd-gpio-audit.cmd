@@ -2,7 +2,7 @@
 setlocal EnableExtensions DisableDelayedExpansion
 title WRT - AMD GPIO Offline Audit - READ ONLY
 echo =====================================================
-echo WRT AMD GPIO audit v2 - Beelink SER8 8845HS
+echo WRT AMD GPIO audit v3 - Beelink SER8 8845HS
 echo READ ONLY: no drivers will be removed or installed.
 echo =====================================================
 set "WIN="
@@ -15,7 +15,7 @@ if not defined WIN (
  exit /b 2
 )
 set "REPORT=X:\wrt_amd_gpio.txt"
-echo WRT AMD GPIO audit v2 > "%REPORT%"
+echo WRT AMD GPIO audit v3 > "%REPORT%"
 echo Date: %DATE% %TIME% >> "%REPORT%"
 echo Offline Windows: %WIN% >> "%REPORT%"
 echo. >> "%REPORT%"
@@ -41,12 +41,45 @@ if not exist "%FC%" (
  )
 )
 echo. >> "%REPORT%"
-echo === Offline third-party driver listing (DISM may fail with bad registry) === >> "%REPORT%"
-dism /image:%WIN%\ /get-drivers /format:table >> "%REPORT%" 2>&1
+echo === PUBLISHED OEM INF PACKAGES (NOT AUTOMATICALLY ACTIVE) === >> "%REPORT%"
+set "FINDSTR=%WIN%\Windows\System32\findstr.exe"
+if not exist "%FINDSTR%" (
+ echo Windows findstr.exe unavailable; cannot inspect published INF files. >> "%REPORT%"
+) else (
+ for %%G in ("%WIN%\Windows\INF\oem*.inf") do (
+  "%FINDSTR%" /i /c:"amdgpio2.sys" /c:"AMD GPIO" /c:"amdgpio2.inf" "%%~fG" >nul 2>&1
+  if not errorlevel 1 (
+   echo MATCHING OEM INF: %%~nxG >> "%REPORT%"
+   "%FINDSTR%" /i /b /c:"DriverVer" /c:"Provider" /c:"CatalogFile" "%%~fG" >> "%REPORT%" 2>&1
+  )
+ )
+)
 echo. >> "%REPORT%"
-echo === Windows\INF published packages matching AMD GPIO; human review needed === >> "%REPORT%"
-echo Use the offline DISM driver listing above to find Published Name oemNN.inf. >> "%REPORT%"
-echo Do not assume an oem number from another PC. >> "%REPORT%"
+echo === OFFLINE SYSTEM REGISTRY FROM TEMPORARY COPY === >> "%REPORT%"
+echo The installed SYSTEM hive is copied to X: before loading. >> "%REPORT%"
+set "HIVE=X:\wrt_gpio_system_copy.hiv"
+if exist "%HIVE%" del "%HIVE%" >nul 2>&1
+copy /b "%WIN%\Windows\System32\config\SYSTEM" "%HIVE%" >nul 2>&1
+if errorlevel 1 (
+ echo ERROR: Could not copy SYSTEM hive. Original unchanged. >> "%REPORT%"
+ goto afterhive
+)
+reg unload HKLM\WRT_GPIO_AUDIT >nul 2>&1
+reg load HKLM\WRT_GPIO_AUDIT "%HIVE%" >> "%REPORT%" 2>&1
+if errorlevel 1 (
+ echo ERROR: Cannot load copied hive; no offline registry data collected. >> "%REPORT%"
+ goto afterhive
+)
+echo -- SELECT current control set -- >> "%REPORT%"
+reg query HKLM\WRT_GPIO_AUDIT\Select >> "%REPORT%" 2>&1
+for %%S in (001 002 003 004 005) do call :CONTROLSET %%S
+reg unload HKLM\WRT_GPIO_AUDIT >> "%REPORT%" 2>&1
+:afterhive
+echo. >> "%REPORT%"
+echo === INTERPRETATION === >> "%REPORT%"
+echo OEM INF presence is not proof of device binding. >> "%REPORT%"
+echo The service ImagePath and device Enum Driver/Service values are clues, not proof of loaded in-memory binary. >> "%REPORT%"
+echo No drivers, installed hives, or boot settings have been changed by this script. >> "%REPORT%"
 echo. >> "%REPORT%"
 echo === END === >> "%REPORT%"
 echo.
@@ -73,4 +106,18 @@ if errorlevel 1 (
 )
 echo RESULT: BYTE-FOR-BYTE MATCH >> "%REPORT%"
 echo Exact match.
+exit /b 0
+
+:CONTROLSET
+reg query HKLM\WRT_GPIO_AUDIT\ControlSet%~1\Services\amdgpio2 >nul 2>&1
+if errorlevel 1 exit /b 0
+echo -- ControlSet%~1 service settings -- >> "%REPORT%"
+reg query HKLM\WRT_GPIO_AUDIT\ControlSet%~1\Services\amdgpio2 /s >> "%REPORT%" 2>&1
+for %%I in (GPIO0010 AMD0030 AMDI0030 AMDI0031) do (
+ reg query HKLM\WRT_GPIO_AUDIT\ControlSet%~1\Enum\ACPI\%%I >nul 2>&1
+ if not errorlevel 1 (
+  echo -- ControlSet%~1 ACPI %%I device binding -- >> "%REPORT%"
+  reg query HKLM\WRT_GPIO_AUDIT\ControlSet%~1\Enum\ACPI\%%I /s >> "%REPORT%" 2>&1
+ )
+)
 exit /b 0
