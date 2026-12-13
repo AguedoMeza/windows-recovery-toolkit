@@ -58,3 +58,19 @@ El usuario puede optar por no respaldar documentos, **aceptando el riesgo real d
 4. `rollback-registro.cmd` es una **herramienta de emergencia exclusiva para el registro**: no equivale a restauracion completa ni garantiza boot exitoso. Puede dejar desincronizados logs y otros archivos. No ejecutarlo salvo que el estado sea evaluado previamente y se acepten expresamente sus riesgos.
 
 No hay reparacion NTFS ni reemplazo automatico de claves desde otro equipo. La corrupcion del sistema de archivos sigue sin resolverse. Restaurar sistema tampoco garantiza restaurar NTFS.
+
+## Enlace corto con actualizacion del motor
+
+El enlace corto `https://is.gd/Ryb1Cv` se creo para `backup-registry.cmd`. Ahora ese archivo es un **launcher** que busca `backup-registry-engine.cmd` directamente desde GitHub con un parametro aleatorio `refresh` y cabecera `Cache-Control: no-cache`.
+
+- Se muestra `WRT BACKUP LAUNCHER v2026.12.13.2` al arrancar.
+- El motor debe mostrar `WRT BACKUP ENGINE v2026.12.13.2`.
+- Si falla descargar el motor, se detiene; no ejecuta una copia local antigua.
+- El enlace corto o un CDN pueden seguir entregando temporalmente una **version antigua del propio launcher**: esto no puede corregirse retroactivamente desde GitHub. Si no aparece el mensaje LAUNCHER, usar la URL directa de GitHub una vez para refrescarlo.
+- Nunca ejecutar un script descargado sin confirmar que procede del repositorio esperado.
+
+```cmd
+C:\Windows\System32\curl.exe -fL "https://is.gd/Ryb1Cv" -o X:\b.cmd
+type X:\b.cmd
+X:\b.cmd
+```
