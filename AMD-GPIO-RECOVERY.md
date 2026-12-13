@@ -65,3 +65,13 @@ El reporte `X:\wrt_amd_gpio.txt` debe incluir:
 **Limitaciones:** esta tecnica no demuestra que Windows cargara exactamente un binario desde una ruta dada en el ultimo fallo. La carga de una copia del SYSTEM puede fallar por archivos/logs incompletos. El reporte no incluye inventario fiable si no puede montarse, y no se debe inferir que la version `2.2.0.137` esta activa solo por existir en DriverStore.
 
 Para revisarlo, ejecutar la opcion 1 del menu habitual y conservar el reporte en USB antes de apagar.
+
+## Opcion 4: retirada puntual de AMD GPIO 2.2.0.137 (alto riesgo)
+
+El menu existente `https://is.gd/Ryb1Cv` ofrece la opcion 4, que descarga `remove-amd-gpio-137.cmd`.
+
+**Alcance:** intenta exclusivamente `dism /Image:C:\ /Remove-Driver /Driver:oem113.inf` desde USB WinPE. Se basa en la auditoria v3 del equipo que vincula `ACPI\AMDI0030` y el servicio `amdgpio2` a `oem113.inf` (2.2.0.137), con paquete alternativo `oem21.inf` (2.2.0.133). Las identidades se vuelven a validar durante la ejecucion; no confiar en numeros OEM de otras computadoras.
+
+**Salvaguardas antes de ejecutar DISM:** comprobacion C: Windows, D: USB de instalacion, INF 2.2.0.137 y 2.2.0.133 exactos y comparacion binaria; copia y verifica en `D:\WRT_GPIO_ROLLBACK` el SYSTEM hive, ambos INF, los archivos de los dos paquetes (incluidos SYS y CAT); confirmacion escrita `ELIMINAR`. Si falla algo, no intenta retirar.
+
+**Limitaciones:** DISM ya devolvio Error 87 durante otras consultas; puede fallar tambien `/Remove-Driver`. En ese caso no habra edicion de registro ni eliminacion manual de archivos. Un exito de DISM **no equivale a que la version 2.2.0.133 se asocie automaticamente** ni a que Windows vaya a arrancar. No hay rollback automatizado ni copia total de los datos personales. La unidad C: tiene inconsistencias NTFS sin resolver. Conservar USB y los archivos del respaldo. No sustituir manualmente el archivo SYS ni editar el servicio ImagePath sin evaluacion posterior.
