@@ -48,8 +48,13 @@ if /I not "%OK%"=="BACKUP" (
 )
 set "DEST=%DRV%:\WRT_REGISTRY_BACKUP"
 if exist "%DEST%\" (
- echo ERROR: %DEST% already exists. Refusing to overwrite backups.
- exit /b 2
+ echo Existing backup directory found. VERIFY ONLY, no files will be overwritten.
+ if not exist "%WIN%\Windows\System32\fc.exe" (
+  echo ERROR: verification tool unavailable.
+  exit /b 5
+ )
+ call :verifyexisting
+ exit /b %errorlevel%
 )
 mkdir "%DEST%" || exit /b 3
 set "ERRORS=0"
@@ -111,4 +116,35 @@ echo This USB will hold both installer and registry recovery copies.
 set "USBOK="
 set /p "USBOK=Type USB to accept that risk: "
 if /I not "%USBOK%"=="USB" exit /b 1
+exit /b 0
+
+:verifyexisting
+set "SRC=%WIN%\Windows\System32\config"
+set "ERRORS=0"
+for %%F in (SOFTWARE SYSTEM SAM SECURITY DEFAULT) do call :verifyfile %%F
+for %%F in (SOFTWARE.LOG1 SOFTWARE.LOG2 SYSTEM.LOG1 SYSTEM.LOG2 SAM.LOG1 SAM.LOG2 SECURITY.LOG1 SECURITY.LOG2 DEFAULT.LOG1 DEFAULT.LOG2) do (
+ if exist "%SRC%\%%F" call :verifyfile %%F
+)
+if not "%ERRORS%"=="0" (
+ echo INCOMPLETE: %ERRORS% failed or missing files.
+ echo Do NOT attempt rollback.
+ exit /b 4
+)
+> "%DEST%\VERIFIED.OK" echo Verified against live offline source at %DATE% %TIME%
+echo BACKUP COMPLETE AND VERIFIED at %DEST%
+exit /b 0
+
+:verifyfile
+if not exist "%DEST%\%~1" (
+ echo MISSING BACKUP: %~1
+ set /a ERRORS+=1 >nul
+ exit /b 1
+)
+"%WIN%\Windows\System32\fc.exe" /b "%SRC%\%~1" "%DEST%\%~1" >nul
+if errorlevel 1 (
+ echo VERIFY FAILED: %~1
+ set /a ERRORS+=1 >nul
+ exit /b 1
+)
+echo VERIFIED: %~1
 exit /b 0
