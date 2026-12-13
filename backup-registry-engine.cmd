@@ -2,17 +2,19 @@
 setlocal EnableExtensions DisableDelayedExpansion
 title Windows Recovery Toolkit - WinPE Menu
 echo =============================================
-echo Windows Recovery Toolkit - MENU v2026.12.13.4
+echo Windows Recovery Toolkit - MENU v2026.12.13.6
 echo =============================================
 echo 1 - AMD GPIO audit (READ ONLY)
 echo 2 - Registry backup and verification
 echo 3 - Exit
+echo 4 - REMOVE AMD GPIO 2.2.0.137 (BACKUP + CONFIRM)
 echo.
 set "OPT="
-set /p "OPT=Choose 1, 2 or 3: "
+set /p "OPT=Choose 1, 2, 3 or 4: "
 if "%OPT%"=="1" goto gpio
 if "%OPT%"=="2" goto backup
 if "%OPT%"=="3" goto done
+if "%OPT%"=="4" goto removegpio
 echo Invalid option. No changes made.
 exit /b 1
 
@@ -24,6 +26,11 @@ goto download
 :backup
 set "FILE=backup-registry-core.cmd"
 set "LABEL=Registry backup"
+goto download
+
+:removegpio
+set "FILE=remove-amd-gpio-137.cmd"
+set "LABEL=AMD GPIO 2.2.0.137 targeted removal"
 goto download
 
 :download
