@@ -25,6 +25,12 @@ echo. >> "%REPORT%"
 echo === AMD GPIO DriverStore INF folders === >> "%REPORT%"
 dir /a /b "%WIN%\Windows\System32\DriverStore\FileRepository\amdgpio2.inf_*" >> "%REPORT%" 2>&1
 echo. >> "%REPORT%"
+echo === DriverVer lines and INF metadata from matching folders === >> "%REPORT%"
+for /d %%G in ("%WIN%\Windows\System32\DriverStore\FileRepository\amdgpio2.inf_*") do (
+ echo Folder: %%~fG >> "%REPORT%"
+ if exist "%%~fG\amdgpio2.inf" type "%%~fG\amdgpio2.inf" >> "%REPORT%" 2>&1
+)
+echo. >> "%REPORT%"
 echo === Offline third-party driver listing (DISM may fail with bad registry) === >> "%REPORT%"
 dism /image:%WIN%\ /get-drivers /all /format:table >> "%REPORT%" 2>&1
 echo. >> "%REPORT%"
