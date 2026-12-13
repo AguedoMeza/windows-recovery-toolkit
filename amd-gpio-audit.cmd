@@ -64,7 +64,11 @@ if errorlevel 1 (
  echo ERROR: Could not copy SYSTEM hive. Original unchanged. >> "%REPORT%"
  goto afterhive
 )
-reg unload HKLM\WRT_GPIO_AUDIT >nul 2>&1
+reg query HKLM\WRT_GPIO_AUDIT >nul 2>&1
+if not errorlevel 1 (
+ echo ERROR: Temporary audit mount already exists; aborting hive inspection to avoid touching it. >> "%REPORT%"
+ goto afterhive
+)
 reg load HKLM\WRT_GPIO_AUDIT "%HIVE%" >> "%REPORT%" 2>&1
 if errorlevel 1 (
  echo ERROR: Cannot load copied hive; no offline registry data collected. >> "%REPORT%"
