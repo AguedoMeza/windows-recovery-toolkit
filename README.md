@@ -74,3 +74,8 @@ C:\Windows\System32\curl.exe -fL "https://is.gd/Ryb1Cv" -o X:\b.cmd
 type X:\b.cmd
 X:\b.cmd
 ```
+
+## Investigacion especifica AMD GPIO (SER8)
+
+- `amd-gpio-audit.cmd`: diagnostico sin escritura para identificar versiones de `amdgpio2.inf` y generar `X:\wrt_amd_gpio.txt`.
+- [`AMD-GPIO-RECOVERY.md`](AMD-GPIO-RECOVERY.md): referencias de Beelink y condiciones necesarias para una reversión dirigida. **No existe desinstalacion automatica del controlador:** primero confirmar version y paquete exactos.
