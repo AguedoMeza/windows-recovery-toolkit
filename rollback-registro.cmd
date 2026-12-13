@@ -33,8 +33,7 @@ for %%F in (SOFTWARE SYSTEM SAM SECURITY DEFAULT) do (
   exit /b 4
  )
 )
-findstr /I /C:"Verification failures: 0" "%BACK%\BACKUP_INFO.txt" >nul 2>&1
-if errorlevel 1 (
+if not exist "%BACK%\VERIFIED.OK" (
  echo ERROR: no se puede confirmar respaldo verificado.
  echo No se cambiara nada.
  exit /b 5
@@ -76,6 +75,7 @@ for %%F in (SOFTWARE SYSTEM SAM SECURITY DEFAULT) do (
 )
 echo.
 echo REGISTRO RESTAURADO. No significa que el sistema este recuperado.
-echo Nota: LOG1/LOG2 no se han restaurado automaticamente.
+echo IMPORTANTE: transacciones LOG1/LOG2 no fueron revertidas.
+echo Este rollback es limitado y puede no recuperar el arranque.
 echo Revisa con un tecnico antes de arrancar si hubo errores.
 exit /b 0
