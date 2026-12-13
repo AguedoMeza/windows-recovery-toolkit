@@ -51,3 +51,17 @@ El aviso oficial tambien menciona una actualizacion de BIOS para este conflicto.
 - No eliminar indiscriminadamente todos los paquetes AMD.
 - No ejecutar `DISM /Remove-Driver` por nombre supuesto.
 - No tratar la copia parcial del registro como rollback integral.
+
+## Auditoria v3 de asociacion del controlador (13/12/2026)
+
+`amd-gpio-audit.cmd` v3 añade una busqueda de coincidencias en los INF `oem*.inf` y consulta una **copia temporal** de `C:\Windows\System32\config\SYSTEM` desde `X:\wrt_gpio_system_copy.hiv`. La monta temporalmente en `HKLM\WRT_GPIO_AUDIT` y la desmonta al terminar. No cambia el hive instalado.
+
+El reporte `X:\wrt_amd_gpio.txt` debe incluir:
+- `PUBLISHED OEM INF PACKAGES`, para aproximar el `oemNN.inf` correspondiente.
+- `SELECT current control set`, para identificar el control set usado en el ultimo arranque.
+- `ControlSet... service settings`, en especial `ImagePath` de `amdgpio2`.
+- `ControlSet... ACPI ... device binding`, para revisar `Service` y `Driver` de `GPIO0010`, `AMD0030`, `AMDI0030`, `AMDI0031`.
+
+**Limitaciones:** esta tecnica no demuestra que Windows cargara exactamente un binario desde una ruta dada en el ultimo fallo. La carga de una copia del SYSTEM puede fallar por archivos/logs incompletos. El reporte no incluye inventario fiable si no puede montarse, y no se debe inferir que la version `2.2.0.137` esta activa solo por existir en DriverStore.
+
+Para revisarlo, ejecutar la opcion 1 del menu habitual y conservar el reporte en USB antes de apagar.
