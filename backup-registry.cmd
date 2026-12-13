@@ -36,9 +36,10 @@ if not exist "%DRV%:\" (
  exit /b 2
 )
 if exist "%DRV%:\sources\boot.wim" (
- echo ERROR: Destination seems to be Windows installer USB.
- echo Use a SEPARATE external drive with adequate space.
- exit /b 2
+ echo WARNING: This is the Windows installer USB.
+ echo Backup data will share the USB with recovery media.
+ set /p "USBOK=Type USB to authorize storing backup here: "
+ if /I not "%USBOK%"=="USB" exit /b 2
 )
 echo Destination %DRV%: must be a DIFFERENT physical storage device.
 echo Check available space: at least 300 MB recommended.
