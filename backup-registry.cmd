@@ -17,8 +17,9 @@ set "DRV="
 set /p "DRV=External backup drive LETTER (example F): "
 set "DRV=%DRV:~0,1%"
 if "%DRV%"=="" exit /b 2
-echo(%DRV%|findstr /R /I "^[A-Z]$" >nul
-if errorlevel 1 (
+set "VALID="
+for %%L in (A B C D E F G H I J K L M N O P Q R S T U V W Y Z) do if /I "%DRV%"=="%%L" set "VALID=1"
+if not defined VALID (
  echo ERROR: Enter one drive letter only.
  exit /b 2
 )
