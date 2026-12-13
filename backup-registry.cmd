@@ -74,6 +74,7 @@ if not "%ERRORS%"=="0" (
  echo Do not attempt registry repair.
  exit /b 4
 )
+> "%DEST%\VERIFIED.OK" echo Validated by backup-registry.cmd: %DATE% %TIME%
 echo BACKUP COMPLETE AND VERIFIED at %DEST%
 echo This is NOT a personal-files backup.
 echo Do not run repairs without separately backing up personal files.
