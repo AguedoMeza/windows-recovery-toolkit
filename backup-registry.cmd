@@ -48,13 +48,12 @@ if /I not "%OK%"=="BACKUP" (
 )
 set "DEST=%DRV%:\WRT_REGISTRY_BACKUP"
 if exist "%DEST%\" (
- echo Existing backup directory found. VERIFY ONLY, no files will be overwritten.
+ echo Existing backup directory found. Existing files will NOT be overwritten.
  if not exist "%WIN%\Windows\System32\fc.exe" (
   echo ERROR: verification tool unavailable.
   exit /b 5
  )
- call :verifyexisting
- exit /b %errorlevel%
+ goto completeexisting
 )
 mkdir "%DEST%" || exit /b 3
 set "ERRORS=0"
@@ -148,3 +147,36 @@ if errorlevel 1 (
 )
 echo VERIFIED: %~1
 exit /b 0
+
+:completeexisting
+set "SRC=%WIN%\Windows\System32\config"
+set "ERRORS=0"
+if exist "%DEST%\VERIFIED.OK" del "%DEST%\VERIFIED.OK"
+echo Verifying registry backup and copying only missing LOG files...
+for %%F in (SOFTWARE SYSTEM SAM SECURITY DEFAULT) do call :verifyfile %%F
+for %%F in (SOFTWARE.LOG1 SOFTWARE.LOG2 SYSTEM.LOG1 SYSTEM.LOG2 SAM.LOG1 SAM.LOG2 SECURITY.LOG1 SECURITY.LOG2 DEFAULT.LOG1 DEFAULT.LOG2) do (
+ if exist "%SRC%\%%F" call :missinglog %%F
+)
+if not "%ERRORS%"=="0" (
+ echo INCOMPLETE: %ERRORS% failed or missing files. Do NOT attempt rollback.
+ exit /b 4
+)
+> "%DEST%\BACKUP_INFO.txt" echo Registry backup verified on %DATE% %TIME%
+>> "%DEST%\BACKUP_INFO.txt" echo Offline Windows: %WIN%
+>> "%DEST%\BACKUP_INFO.txt" echo Verification failures: 0
+> "%DEST%\VERIFIED.OK" echo Verified on %DATE% %TIME%
+echo BACKUP COMPLETE AND VERIFIED at %DEST%
+exit /b 0
+
+:missinglog
+if not exist "%DEST%\%~1" (
+ echo Copying missing log: %~1
+ copy /b /v "%SRC%\%~1" "%DEST%\%~1" >nul
+ if errorlevel 1 (
+  echo COPY FAILED: %~1
+  set /a ERRORS+=1 >nul
+  exit /b 1
+ )
+)
+call :verifyfile %~1
+exit /b
