@@ -35,12 +35,8 @@ if not exist "%DRV%:\" (
  echo ERROR: Drive not found.
  exit /b 2
 )
-if exist "%DRV%:\sources\boot.wim" (
- echo WARNING: This is the Windows installer USB.
- echo Backup data will share the USB with recovery media.
- set /p "USBOK=Type USB to authorize storing backup here: "
- if /I not "%USBOK%"=="USB" exit /b 2
-)
+if exist "%DRV%:\sources\boot.wim" call :confirmusb
+if errorlevel 1 exit /b 2
 echo Destination %DRV%: must be a DIFFERENT physical storage device.
 echo Check available space: at least 300 MB recommended.
 dir "%DRV%:\" | more
@@ -102,4 +98,12 @@ if errorlevel 1 (
  exit /b 1
 )
 echo VERIFIED: %~1
+exit /b 0
+
+:confirmusb
+echo WARNING: Destination is the Windows installer USB.
+echo This USB will hold both installer and registry recovery copies.
+set "USBOK="
+set /p "USBOK=Type USB to accept that risk: "
+if /I not "%USBOK%"=="USB" exit /b 1
 exit /b 0
