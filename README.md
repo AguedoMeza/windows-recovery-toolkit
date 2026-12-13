@@ -79,3 +79,27 @@ X:\b.cmd
 
 - `amd-gpio-audit.cmd`: diagnostico sin escritura para identificar versiones de `amdgpio2.inf` y generar `X:\wrt_amd_gpio.txt`.
 - [`AMD-GPIO-RECOVERY.md`](AMD-GPIO-RECOVERY.md): referencias de Beelink y condiciones necesarias para una reversión dirigida. **No existe desinstalacion automatica del controlador:** primero confirmar version y paquete exactos.
+
+## Mismo enlace corto: menu dinamico (v2026.12.13.4)
+
+El enlace corto existente `https://is.gd/Ryb1Cv` sigue apuntando a `backup-registry.cmd`. Ese launcher consulta en cada ejecucion `backup-registry-engine.cmd` que ahora presenta el menu:
+
+- **1 - AMD GPIO audit:** descarga y ejecuta `amd-gpio-audit.cmd` (solo lectura).
+- **2 - Registry backup:** descarga y ejecuta `backup-registry-core.cmd` (respaldo/validacion con confirmaciones).
+- **3 - Exit:** sale sin modificar nada.
+
+El launcher y el menu utilizan consultas con parametros aleatorios para evitar caches intermedias. Si el acortador devuelve una copia de un script anterior, no puede garantizarse la actualizacion; verificar que aparezca `Windows Recovery Toolkit - MENU v2026.12.13.4` antes de elegir.
+
+Desde WinPE:
+
+```cmd
+wpeutil InitializeNetwork
+C:\Windows\System32\curl.exe -fL https://is.gd/Ryb1Cv -o X:\b.cmd
+X:\b.cmd
+```
+
+Al seleccionar 1, el reporte se guarda en `X:\wrt_amd_gpio.txt`. Copiarlo a `D:` solo si **D es la USB de instalacion**:
+
+```cmd
+copy X:\wrt_amd_gpio.txt D:\wrt_amd_gpio.txt
+```
