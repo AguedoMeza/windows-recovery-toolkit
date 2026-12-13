@@ -2,21 +2,23 @@
 setlocal EnableExtensions DisableDelayedExpansion
 title Windows Recovery Toolkit - WinPE Menu
 echo =============================================
-echo Windows Recovery Toolkit - MENU v2026.12.13.7
+echo Windows Recovery Toolkit - MENU v2026.12.13.8
 echo =============================================
 echo 1 - AMD GPIO audit (READ ONLY)
 echo 2 - Registry backup and verification
 echo 3 - Exit
 echo 4 - REMOVE AMD GPIO 2.2.0.137 (BACKUP ON F: + CONFIRM)
 echo 5 - COPY previous GPIO backups and DISM logs D: to F: (SAFE)
+echo 6 - HIREN PE audit: registry, AMD GPIO, NTFS (READ ONLY)
 echo.
 set "OPT="
-set /p "OPT=Choose 1, 2, 3, 4 or 5: "
+set /p "OPT=Choose 1, 2, 3, 4, 5 or 6: "
 if "%OPT%"=="1" goto gpio
 if "%OPT%"=="2" goto backup
 if "%OPT%"=="3" goto done
 if "%OPT%"=="4" goto removegpio
 if "%OPT%"=="5" goto copygpio
+if "%OPT%"=="6" goto hirenaudit
 echo Invalid option. No changes made.
 exit /b 1
 
@@ -38,6 +40,11 @@ goto download
 :copygpio
 set "FILE=move-gpio-backup-to-f.cmd"
 set "LABEL=Copy previous GPIO backup D to F"
+goto download
+
+:hirenaudit
+set "FILE=hirens-audit.cmd"
+set "LABEL=Hiren offline Windows audit"
 goto download
 
 :download
