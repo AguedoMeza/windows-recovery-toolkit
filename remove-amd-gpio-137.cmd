@@ -2,7 +2,7 @@
 setlocal EnableExtensions DisableDelayedExpansion
 title WRT - Remove AMD GPIO 2.2.0.137 with USB backup
 echo =====================================================
-echo WRT AMD GPIO targeted removal v1 - HIGH RISK
+echo WRT AMD GPIO targeted removal v2 - HIGH RISK
 echo TARGET: oem113.inf / AMD GPIO 2.2.0.137 ONLY
 echo NO automatic registry edits or direct SYS deletion.
 echo =====================================================
@@ -10,7 +10,7 @@ echo WARNING: Driver removal may make Windows unbootable.
 echo Existing NTFS problems also remain unresolved.
 echo.
 set "WIN=C:"
-set "USB=D:"
+set "USB=F:"
 set "PKG=amdgpio2.inf_amd64_487ee5525dcee517"
 set "OLD=amdgpio2.inf_amd64_573c186b1abc7b65"
 set "REPO=%WIN%\Windows\System32\DriverStore\FileRepository"
@@ -24,8 +24,9 @@ if not exist "%REPO%\%PKG%\amdgpio2.inf" goto badtarget
 if not exist "%REPO%\%PKG%\amdgpio2.sys" goto badtarget
 if not exist "%REPO%\%OLD%\amdgpio2.inf" goto badold
 if not exist "%REPO%\%OLD%\amdgpio2.sys" goto badold
-if not exist "%USB%\setup.exe" goto badusb
-if not exist "%USB%\sources\boot.wim" goto badusb
+if not exist "D:\sources\boot.wim" goto badusb
+if not exist "%USB%\" goto badusb
+if exist "%USB%\Windows\System32\config\SYSTEM" goto badusb
 if not exist "%FC%" goto badwindows
 "%FC%" /b "%WIN%\Windows\INF\oem113.inf" "%REPO%\%PKG%\amdgpio2.inf" >nul 2>&1
 if errorlevel 1 goto badtarget
@@ -119,5 +120,5 @@ echo ERROR: Verified alternate oem21.inf 2.2.0.133 not present. NO CHANGES.
 exit /b 13
 
 :badusb
-echo ERROR: Installer USB not verified as D: or not writable. NO CHANGES.
+echo ERROR: F: backup USB not found/not writable, or installer D: unavailable. NO CHANGES.
 exit /b 14
