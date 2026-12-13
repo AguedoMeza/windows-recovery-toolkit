@@ -75,3 +75,12 @@ El menu existente `https://is.gd/Ryb1Cv` ofrece la opcion 4, que descarga `remov
 **Salvaguardas antes de ejecutar DISM:** comprobacion C: Windows, D: USB de instalacion, INF 2.2.0.137 y 2.2.0.133 exactos y comparacion binaria; copia y verifica en `D:\WRT_GPIO_ROLLBACK` el SYSTEM hive, ambos INF, los archivos de los dos paquetes (incluidos SYS y CAT); confirmacion escrita `ELIMINAR`. Si falla algo, no intenta retirar.
 
 **Limitaciones:** DISM ya devolvio Error 87 durante otras consultas; puede fallar tambien `/Remove-Driver`. En ese caso no habra edicion de registro ni eliminacion manual de archivos. Un exito de DISM **no equivale a que la version 2.2.0.133 se asocie automaticamente** ni a que Windows vaya a arrancar. No hay rollback automatizado ni copia total de los datos personales. La unidad C: tiene inconsistencias NTFS sin resolver. Conservar USB y los archivos del respaldo. No sustituir manualmente el archivo SYS ni editar el servicio ImagePath sin evaluacion posterior.
+
+## Segunda USB F: (menu v2026.12.13.7)
+
+En el entorno actual, `D:` es la USB instaladora y `F:` es una segunda memoria conectada para resguardar datos.
+
+- **Opcion 5 (recomendada tras el error DISM 87):** ejecuta `move-gpio-backup-to-f.cmd`, copia `D:\WRT_GPIO_ROLLBACK` a `F:\WRT_GPIO_ROLLBACK` y valida el archivo SYSTEM cuando este disponible. No elimina el respaldo original de D: ni reintenta DISM. El log quedara en `F:\WRT_GPIO_ROLLBACK\dism-remove.log`.
+- **Opcion 4 (solo si se decide reintentar posteriormente):** el script `remove-amd-gpio-137.cmd` guarda nuevos respaldos y logs en F:, con las mismas validaciones de identidad y confirmacion `ELIMINAR`. Como DISM ya fallo con 87, no se espera que simplemente cambiar de USB solucione la eliminacion.
+
+Verificar las letras de unidad despues de cada reinicio; las letras de WinPE pueden cambiar. No abrir o sobrescribir datos en F: si se muestra como el volumen del sistema.
