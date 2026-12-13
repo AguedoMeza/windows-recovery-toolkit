@@ -103,3 +103,33 @@ Al seleccionar 1, el reporte se guarda en `X:\wrt_amd_gpio.txt`. Copiarlo a `D:`
 ```cmd
 copy X:\wrt_amd_gpio.txt D:\wrt_amd_gpio.txt
 ```
+
+## Hiren's BootCD PE: recuperacion de Beelink SER8 sin formateo (2026-12-13)
+
+**Objetivo actual:** conservar Windows, programas y configuraciones. El respaldo completo de documentos personales queda pospuesto por decision del propietario, salvo que una reinstalacion/formateo resulte la ultima alternativa. Las operaciones sobre registro, controladores y NTFS **siguen con riesgo de perdida de datos**; esto no equivale a disponer de backup de documentos.
+
+Hiren's BootCD PE x64 2.0.0 incluye Registry Editor, Dism++, DriverStore Explorer, CrystalDiskInfo, BOOTICE, DMDE y otras herramientas. Lista oficial: https://www.hirensbootcd.org/download/
+
+### Acceso desde el mismo enlace corto
+
+El acortador original `https://is.gd/Ryb1Cv` sigue apuntando al launcher existente. Menu **v2026.12.13.8**, opcion **6** descarga `hirens-audit.cmd`. En Hiren, iniciar CMD, establecer conexion y ejecutar el launcher desde la USB/Hiren; si no es posible, descargar la URL directa de `hirens-audit.cmd` desde la HP y ponerla en otra USB.
+
+La auditoria **no edita Windows**: detecta el Windows Beelink mediante la presencia de `oem113.inf`, consulta CHKDSK **sin /f**, copia los hives SYSTEM y SOFTWARE al disco temporal `X:`, monta **solo las copias** para inspeccionar `CurrentVersion\SystemRoot`, `Select` y el servicio/dispositivo AMD GPIO, y desmonta. Genera `X:\WRT_HIREN_AUDIT.txt`. Si algun hive no se puede montar, lo registra y detiene esa parte. No automatiza las reparaciones.
+
+### Herramientas GUI de Hiren
+
+- **Registry Editor**: nunca editar registro live de Hiren asumiendo que es el de la Beelink. Cargar un hive *copiado* para inspeccion previa; no hacer escrituras hasta definir rollback y diagnostico.
+- **Dism++**: seleccionar la instalacion Windows **offline** de Beelink. Validar claramente el destino antes de cualquier operacion; no asumir compatibilidad de cada funcion.
+- **DriverStore Explorer**: en general administra el Windows **que ejecuta** el programa; no usarlo para eliminar `oem113.inf` del Windows offline sin que el programa permita y confirme ese destino.
+- **CrystalDiskInfo / DMDE**: usar solo en inspeccion inicial, sin formateo, particionado ni reparacion de sectores/NTFS.
+- **BOOTICE**: ninguna escritura sobre BCD/EFI por defecto; revisar solo tras confirmar que es un problema de arranque.
+
+### Orden del trabajo
+
+1. Auditoria Hiren sin escrituras: verificar integridad y valores `SystemRoot`, `CurrentMajorVersionNumber`, `Select` y ruta AMD GPIO.
+2. Correlacionar con `dism-remove.log`: el servicio de drivers falla por `Failed to query the value SystemRoot` (0x80070002) y por tanto el proveedor DMI no se inicializa.
+3. Diseñar una correccion del registro con backup/rollback **antes** de ejecutarla. No insertar un valor `SystemRoot` por simple suposicion ni borrar hives.
+4. Una vez recuperado DISM o confirmado otro metodo seguro, intervenir especificamente `oem113.inf` (GPIO 2.2.0.137) y verificar la vinculacion resultante.
+5. Revisar Windows y el NTFS con extrema cautela. CHKDSK /F no se ejecuta automaticamente.
+
+El respaldo tecnico GPIO previo puede existir en la USB `D:\WRT_GPIO_ROLLBACK` o `F:\WRT_GPIO_ROLLBACK`, segun la sesion. En Hiren las letras **pueden cambiar**. Identificarlas visualmente antes de cualquier copia. **No formatear las memorias con respaldos.**
